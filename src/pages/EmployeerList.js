@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Row,
   Col,
@@ -21,7 +21,13 @@ export default function EmployeeList() {
   const [workons, setWorkons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("search") || "";
+
+  const handleSearch = (value) => {
+    // có chữ thì URL thành /?search=abc, xóa hết chữ thì URL về lại /
+    setSearchParams(value ? { search: value } : {}, { replace: true });
+  };
   const [checked, setChecked] = useState([]); // danh sách id phòng ban (string) đang được tick
 
   useEffect(() => {
@@ -116,7 +122,7 @@ export default function EmployeeList() {
           className="mb-3"
           placeholder="Search by employee name (e.g. An, Tran)..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => handleSearch(e.target.value)}
         />
 
         <Table bordered hover responsive>
